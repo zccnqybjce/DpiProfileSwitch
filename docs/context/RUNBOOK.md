@@ -1,47 +1,55 @@
 # 操作手册
 
-> **以下构建与验证步骤均未执行过。** 文档中的步骤不构成执行授权；执行前先读 [AGENTS.md](../../AGENTS.md)。技术事实与基线数值见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md)。
+> **构建已于 2026-12-09 执行成功；验证清单只执行了其中一部分（见下）。** 文档中的步骤不构成执行授权；执行前先读 [AGENTS.md](../../AGENTS.md)。技术事实与基线数值见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md)。
 
 ## 前置条件
 
 - Windows 10 / 11 x64，已装 .NET Framework 4.8（系统自带）。
 - 不需要 SDK、Visual Studio、NuGet。
-- 编译器路径 `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` 的存在性待首次构建时确认。
-- `build.cmd` 与 `app.manifest` 尚未创建，需先按 [DESIGN.md](DESIGN.md) 落地。
+- 编译器 `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` 已确认存在（2026-12-09 构建时使用）。
+- `build.cmd` 与 `app.manifest` 已创建；9 个源文件均已落地。
 
-## 构建（未执行）
+## 构建（2026-12-09 已执行成功）
+
+直接运行仓库根目录的 `build.cmd`（等价于下面的命令；`build.cmd` 里用的是 `-nologo` 这类短横线写法，避免 MSYS 把 `/nologo` 当成路径）。
 
 `%FX%` = `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319`
 
 ```
-"%FX%\csc.exe" /nologo /optimize+ /warn:4 /codepage:65001 /target:winexe /platform:x64 ^
-  /out:"dist\DisplaySwitch.exe" /win32manifest:"app.manifest" ^
-  /r:"%FX%\WPF\PresentationFramework.dll" /r:"%FX%\WPF\PresentationCore.dll" ^
-  /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\System.Xaml.dll" ^
-  /r:"%FX%\System.Web.Extensions.dll" /r:"%FX%\System.Xml.Linq.dll" ^
+"%FX%\csc.exe" -nologo -optimize+ -warn:4 -codepage:65001 -target:winexe -platform:x64 ^
+  -out:"dist\DisplaySwitch.exe" -win32manifest:"app.manifest" ^
+  -r:"%FX%\WPF\PresentationFramework.dll" /r:"%FX%\WPF\PresentationCore.dll" ^
+  -r:"%FX%\WPF\WindowsBase.dll" -r:"%FX%\System.Xaml.dll" ^
+  -r:"%FX%\System.Windows.Forms.dll" -r:"%FX%\System.Drawing.dll" ^
+  -r:"%FX%\System.Web.Extensions.dll" -r:"%FX%\System.Xml.Linq.dll" ^
   src\*.cs
 ```
 
-预期产物：`dist\DisplaySwitch.exe`。源码须为 UTF-8 with BOM 且只用 C# 5 语法（见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 3 节）。
+产物：`dist\DisplaySwitch.exe`（2026-12-09 构建成功，`-warn:4` 下无警告）。源码须为 UTF-8 with BOM 且只用 C# 5 语法（见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 3 节）。
 
-## 待执行实验：文本大小的即时生效机制（未执行）
+## 文本大小的即时生效机制（2026-12-09 已执行，结论已定）
 
-目的：确定写完注册表后，如何让运行中的程序立即更新字号。
+结论：写注册表或补发广播都不能让运行中的程序刷新；改用 WinRT `UISettingsController.SetTextScaleFactor` 可以立即生效。完整调用链、IID、槽位、数值映射与已排除做法见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 2 节。
 
-1. 写一个临时消息探针窗口，记录收到的 `WM_SETTINGCHANGE`（wParam 与 lParam 字符串）和 `WM_DPICHANGED`。
-2. 手动在「设置 > 辅助功能 > 文本大小」拖动滑块，观察并记录系统实际广播的内容。
-3. 用记录到的参数复现广播，分别在记事本、资源管理器、设置窗口上确认是否真的即时变化。
-4. 把结论写回 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 2 节，替换「待核实」；删除探针代码。
+实验期间的临时程序（消息探针、UIA 驱动、对照实验）都在仓库之外，实验结束后已删除；未保留探针代码。
 
-约束：实验期间不自动重启资源管理器，不注销系统。
+约束仍然有效：实验与实现都不自动重启资源管理器、不注销系统。
 
-## 验证清单（未执行，需在本机手动测试，非提权运行）
+## 验证清单（部分已执行，其余需在本机手动测试，非提权运行）
+
+2026-12-09 用构建出的 `dist\DisplaySwitch.exe` 已验证：
+
+- 只读路径：文本大小 113%，两块屏 2560×1600 / 2256×1504，缩放 150% / 200%，推荐 150% / 100%，可选范围 100–250%，中文无乱码。
+- 写缩放 + 回读校验 + 撤销：把外接屏 200% → 175%（结果「已设为 175%」），点撤销后回到 200%。
+- 文本大小即时生效：切换时结果为「113%，已生效，运行中的程序立即更新」。
+
+以下条目**尚未执行**，仍需手动测试：
 
 基线数值见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 4 节。
 
 1. **基线**：文本大小 113%；内置屏 150%（推荐 150%，可选 100–250%）；外接屏 200%（推荐 100%）。
 2. **录制往返**：录制当前状态 → 手动把外接改成 175%、内置改成 125% → 切回配置 → 两块屏回到 200% / 150%；来回 3 次无漂移。
-3. **文本大小**：录制一个 150% 的配置 → 切到 113% 的配置 → 注册表回到 113，设置页显示 113。
+3. **文本大小**：录制一个 150% 的配置 → 切到 113% 的配置 → 注册表回到 113，设置页显示 113，且已打开的程序立即变化（无需重启）。
 4. **撤销**：切换后点撤销，逐项成功，按钮随即置灰。
 5. **缺显示器**：禁用或拔掉外接屏 → 切换 → 内置成功、外接跳过、文本大小成功；插回后不自动切换。
 6. **配置里没有的屏**：只接内置时录一个配置 → 插回外接 → 切换 → 外接保持不变。

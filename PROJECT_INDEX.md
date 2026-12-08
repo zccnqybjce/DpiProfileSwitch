@@ -4,7 +4,7 @@
 
 DisplaySwitch：记录并切换 Windows「每屏缩放比例 + 系统文本大小」的小工具，服务笔记本「带走用」与「架高 + 接外接显示器」两种形态。
 
-状态：**未实现** —— 仓库目前只有文档，无源码、无产物。详见 [docs/context/NOW.md](docs/context/NOW.md)。
+状态：**首版已实现并构建** —— 源码在 `src\`，产物为 `dist\DisplaySwitch.exe`（不入库）。详见 [docs/context/NOW.md](docs/context/NOW.md)。
 
 ## 任务 → 文件
 
@@ -14,7 +14,7 @@ DisplaySwitch：记录并切换 Windows「每屏缩放比例 + 系统文本大�
 | 确认适用规则、读写与验证要求 | [AGENTS.md](AGENTS.md) |
 | 知道当前目标、进展、阻塞、下一步 | [docs/context/NOW.md](docs/context/NOW.md) |
 | 查已确认决策及理由、范围、来源 | [docs/context/DECISIONS.md](docs/context/DECISIONS.md) |
-| 查未实施的设计方案（文件布局、构建、匹配、应用、撤销、界面） | [docs/context/DESIGN.md](docs/context/DESIGN.md) |
+| 查设计方案（文件布局、构建、匹配、应用、撤销、界面） | [docs/context/DESIGN.md](docs/context/DESIGN.md) |
 | 查已核实的技术事实（缩放接口、文本大小注册表、编译器约束、本机基线） | [docs/context/DISPLAY-API-NOTES.md](docs/context/DISPLAY-API-NOTES.md) |
 | 查构建步骤、待执行实验、验证清单 | [docs/context/RUNBOOK.md](docs/context/RUNBOOK.md) |
 | 查风险、验证缺口、保护措施 | [docs/context/RISKS.md](docs/context/RISKS.md) |
@@ -32,7 +32,7 @@ DisplaySwitch：记录并切换 Windows「每屏缩放比例 + 系统文本大�
 | 项目用途与使用方式 | [README.md](README.md) |
 | 当前状态与下一步 | [docs/context/NOW.md](docs/context/NOW.md) |
 | 已确认决策 | [docs/context/DECISIONS.md](docs/context/DECISIONS.md) |
-| 未实施设计 | [docs/context/DESIGN.md](docs/context/DESIGN.md) |
+| 设计方案 | [docs/context/DESIGN.md](docs/context/DESIGN.md) |
 | 已核实技术事实与本机基线 | [docs/context/DISPLAY-API-NOTES.md](docs/context/DISPLAY-API-NOTES.md) |
 | 操作步骤与验证方法 | [docs/context/RUNBOOK.md](docs/context/RUNBOOK.md) |
 | 风险与验证缺口 | [docs/context/RISKS.md](docs/context/RISKS.md) |

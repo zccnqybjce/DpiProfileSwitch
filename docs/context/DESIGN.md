@@ -1,6 +1,6 @@
 # 设计方案
 
-> **计划 · 未实施 · 未经验证。** 本文件描述的是打算怎么做，不代表已经存在。范围与排除项以 [DECISIONS.md](DECISIONS.md) 为准，技术事实以 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 为准。
+> **设计已按此实施（2026-12-09）。** 实现细节以 `src\` 下的代码为准。范围与排除项以 [DECISIONS.md](DECISIONS.md) 为准，技术事实以 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 为准。
 
 ## 文件布局（计划，均未创建）
 
@@ -9,9 +9,9 @@ build.cmd                    调用 csc.exe 的构建脚本
 app.manifest                 asInvoker + PerMonitorV2
 NOTICE.txt                   外部代码署名
 src\Program.cs               [STAThread] 入口
-src\NativeMethods.cs         全部 P/Invoke 与结构体（唯一互操作面）
+src\NativeMethods.cs         显示配置相关的全部 P/Invoke 与结构体
 src\DisplayConfigService.cs  枚举、身份识别、缩放读写、档位换算
-src\TextScaleService.cs      文本大小读写与通知
+src\TextScaleService.cs      文本大小读写（WinRT vtable 互操作）与降级路径
 src\Models.cs                MonitorInfo / Profile / Snapshot / ApplyItem
 src\ProfileStore.cs          配置持久化
 src\SwitchEngine.cs          录制、应用、撤销、匹配、结果
@@ -33,8 +33,9 @@ dist\DisplaySwitch.exe       构建产物
 ## 文本大小
 
 - 读写路径见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 2 节。
-- **即时生效机制待核实。** 计划先做探针实验（记录手动拖动滑块时系统广播的 `WM_SETTINGCHANGE` 的 wParam 与 lParam），再复现该广播；候选手段包括 `SendMessageTimeout(HWND_BROADCAST, WM_SETTINGCHANGE, …)`。实验用的探针代码在确定机制后删除，不随成品交付。
-- 降级路径：无论如何都写注册表；结果项标「成功」并附注「部分程序需重新打开或注销后生效」。不自动重启资源管理器，不自动注销。
+- **主路径（已验证）**：WinRT `Windows.UI.ViewManagement.Core.UISettingsController.SetTextScaleFactor((percent + 0.5) / 100.0)`，运行中的程序立即生效；写完回读注册表核对，不一致即报失败。
+- 该调用需要手写 vtable 委托（激活工厂 → 静态接口 `RequestDefaultAsync` → `GetResults` → 槽 10），集中放在 `src\TextScaleService.cs`，不依赖 winmd。
+- 降级路径：API 不可用或核对失败时，改为只写注册表，结果项标「成功」并附注「部分程序需重新打开或注销后生效」。不自动重启资源管理器，不自动注销。
 
 ## 配置档案
 

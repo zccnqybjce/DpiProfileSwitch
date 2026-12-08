@@ -2,7 +2,7 @@
 
 本文件是技术事实的权威来源，其他文档只写摘要 + 链接。
 
-**核验范围**：2026-12-08，Windows 11（OS 10.0.26200）x64，本机两块显示器（1 内置 + 1 外接）。除特别注明外均为**只读探测**，未修改任何系统设置。标注「待核实」的条目不得当作结论使用。
+**核验范围**：2026-12-08 只读探测，Windows 11（OS 10.0.26200）x64，本机两块显示器（1 内置 + 1 外接）。2026-12-09 追加「文本大小」写入实验：期间临时改过系统文本大小，结束时已恢复为 113。除特别注明外均为**只读探测**。标注「待核实」的条目不得当作结论使用。
 
 ## 1. 每屏缩放比例（未公开的 CCD 接口）
 
@@ -47,7 +47,46 @@
 | 键或值缺失 | 视为 100；撤销时若原本无此值应删除该值，而不是写 100 |
 | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Accessibility` | 本机**不存在**（曾被误认为正确路径） |
 | 同键其他值 | `CursorColor`、`CursorType`、`CursorSize`，与本项目无关，不读写 |
-| 写入后运行中的程序是否即时变化 | **待核实**，见 [RISKS.md](RISKS.md) 与 [RUNBOOK.md](RUNBOOK.md) 的探针实验 |
+| **写入方式（已核实）** | WinRT `Windows.UI.ViewManagement.Core.UISettingsController.SetTextScaleFactor(double)`，**未打包的普通桌面进程可直接调用** |
+| **运行中的程序是否即时变化（已核实）** | **是**。调用后系统发出与手动操作相同的广播，Edge、记事本、任务栏等立即重排，无需重启程序或注销 |
+| 只写注册表（已核实无效） | 系统不产生任何广播，任务栏与设置页尺寸不变 |
+| 写注册表 + 复现真实广播序列（已核实无效） | 设置页与任务栏截图前后完全一致 |
+
+### 2.1 写入调用链（2026-12-09 本机实测）
+
+- 该类**不能直接激活**：`RoActivateInstance` 返回 `0x80004001`（E_NOTIMPL），必须走工厂。
+- 激活：`RoGetActivationFactory(HSTRING("Windows.UI.ViewManagement.Core.UISettingsController"), IID_IInspectable)` 返回 `hr = 0`。
+- 静态接口 IID `{eb3c68cc-c220-578c-8119-7db324ed26a6}`；`RequestDefaultAsync()` 在 vtable 槽 6，返回 `IAsyncOperation<UISettingsController>`。
+- 异步对象的接口 IID 在本机为 `{bc3153c5-58d0-5b0b-a9a5-1b7cc2faef5f}`。**实现时应通过 `IInspectable::GetIids` 动态取得，不要硬编码**。`IAsyncInfo` = `{00000036-0000-0000-C000-000000000046}`，`get_Status` 在槽 7（0=Started 1=Completed 2=Canceled 3=Error）。
+- `IAsyncOperation<T>` 只有 3 个方法：Completed 的 get/put 占槽 6、7，`GetResults` 在槽 8。
+- 控制器实例的默认接口 IID `{78a51ac4-15c0-5a1b-a75b-acbf9cb8bb9e}`，方法按元数据顺序排在槽 6 起：`SetAdvancedEffectsEnabled(bool)`、`SetAnimationsEnabled(bool)`、`SetAutoHideScrollBars(bool)`、`SetMessageDuration(uint)`、`SetTextScaleFactor(double)` → **`SetTextScaleFactor` 在槽 10**。
+- 编译期无法引用该类型：系统只有 `C:\Windows\System32\WinMetadata\*.winmd`，缺少联合元数据 `Windows.winmd`（`csc` 引用会报 CS0012；`Assembly.LoadFrom` 加载 winmd 被 CLR 拒绝，`0x80131515`）。**实现用 P/Invoke + 手写 vtable 委托，不依赖 winmd。**
+- 文档称该 API 需要 IoT `systemManagement` 能力；本机未打包、无包标识的桌面进程调用成功。**其他系统版本或打包环境下是否仍可用：待核实。**
+
+### 2.2 数值映射：系统按 `trunc(value × 100)` 取整
+
+| 传入 | 结果 |
+|---|---|
+| `1.13` | 112（掉 1%） |
+| `1.134` / `1.135` / `1.139` | 113 |
+| `1.005` / `1.255` / `2.255` | 100 / 125 / 225 |
+
+**必须传 `(percent + 0.5) / 100.0`**，直接传 `percent / 100.0` 会掉 1%。写入后应回读注册表核对。
+
+### 2.3 真实生效时的广播序列（探针记录）
+
+`WM_SYSCOLORCHANGE(0x0015)` → `WM_SETTINGCHANGE(0x001A)` wParam=42 lParam=0 → wParam=0 lParam=`"WindowsThemeElement"` → wParam=24 / 4131 / 34 / 13（lParam 为空串）→ wParam=42 lParam=`"WindowMetrics"`，整体跨度约 0.3–5.5 秒。
+
+### 2.4 已排除的做法
+
+- 只写注册表：探针未收到任何广播，任务栏与设置页尺寸不变。
+- 写注册表 + 复现上面的广播序列：设置页与任务栏截图前后一致。
+- 用 UIA 驱动设置页滑块（AutomationId `SystemSettings_EaseOfAccess_Experience_TextScalingDesktop_Slider`，范围 100–225）：`RangeValuePattern.SetValue`、键盘方向键、合成鼠标拖动都只改界面数值，不写注册表也不广播。
+- `ms-settings:easeofaccess-textsize` 打开的是「系统 > 屏幕」，不是文本大小页。
+
+### 2.5 读取
+
+读 `TextScaleFactor` 即可（缺失视为 100）。WinRT `Windows.UI.ViewManagement.UISettings.TextScaleFactor` 是只读属性（范围 1–2.25），本项目不需要它。
 
 ## 3. 编译与运行环境约束
 

@@ -2,7 +2,7 @@
 
 本文件是本项目的长期规则。接手任务时先确认这些规则是否适用；长期约定变化时更新本文件。
 
-项目定位：DisplaySwitch —— 记录并切换 Windows「每屏缩放比例 + 系统文本大小」的小工具。**当前仓库只有文档，没有代码**（状态见 [docs/context/NOW.md](docs/context/NOW.md)）。
+项目定位：DisplaySwitch —— 记录并切换 Windows「每屏缩放比例 + 系统文本大小」的小工具。仓库包含文档与源码（状态见 [docs/context/NOW.md](docs/context/NOW.md)）。
 
 文件职责与「任务 → 文件」路由见 [PROJECT_INDEX.md](PROJECT_INDEX.md)，不在本文件重复。
 
