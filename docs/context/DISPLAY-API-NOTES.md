@@ -1,0 +1,87 @@
+# 显示设置相关技术事实
+
+本文件是技术事实的权威来源，其他文档只写摘要 + 链接。
+
+**核验范围**：2026-12-08，Windows 11（OS 10.0.26200）x64，本机两块显示器（1 内置 + 1 外接）。除特别注明外均为**只读探测**，未修改任何系统设置。标注「待核实」的条目不得当作结论使用。
+
+## 1. 每屏缩放比例（未公开的 CCD 接口）
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| 读取 | `DisplayConfigGetDeviceInfo`，`header.type = -3` | 本机两块屏均返回成功 |
+| 写入 | `DisplayConfigSetDeviceInfo`，`header.type = -4` | 与开源实现一致；**本机未执行过写入，待实现阶段验证** |
+| 归属 | 缩放是 **source** 的属性，用 `adapterId` + `sourceId`，不是 target | 本机按 source 定位读取成功 |
+| 读取结构体 | `DISPLAYCONFIG_SOURCE_DPI_SCALE_GET { header; int minScaleRel; int curScaleRel; int maxScaleRel; }`，32 字节 | `Marshal.SizeOf` 实测 |
+| 写入结构体 | `DISPLAYCONFIG_SOURCE_DPI_SCALE_SET { header; int scaleRel; }`，24 字节 | `Marshal.SizeOf` 实测 |
+| 对齐 | 默认顺序布局（对齐 4）。**不要加 `Pack = 8`**，否则调用返回 87 | 实测 |
+| 生效方式 | 无需注销，即时生效 | 开源项目结论；本机未验证写入 |
+
+### 档位换算
+
+`DpiVals = { 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500 }`
+
+- 推荐档位索引 `recIdx = -minScaleRel`
+- 当前百分比 `= DpiVals[recIdx + curScaleRel]`
+- 可选范围 `= DpiVals[recIdx + minScaleRel] … DpiVals[recIdx + maxScaleRel]`
+- 写入时 `scaleRel = 目标档位索引 - recIdx`
+
+### 枚举与身份
+
+- `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS = 0x2)` 需两段式取缓冲；**mode 数组不能传 `IntPtr.Zero`**（实测返回 122）。
+- 身份取 `DisplayConfigGetDeviceInfo` type 2（`DISPLAYCONFIG_TARGET_DEVICE_NAME`，用 **target** 的 `adapterId` + `id`）中的 `monitorDevicePath`（EDID 派生）。
+- **`monitorFriendlyDeviceName` 在本机两块屏上都是空字符串**，不可用于显示或匹配。
+- 本机两块屏的 `sourceId` 均为 0，**必须用 (`adapterId`, `sourceId`) 组合**定位。
+- 结构体尺寸（`Marshal.SizeOf` 实测）：`DISPLAYCONFIG_PATH_INFO` = 72，`DISPLAYCONFIG_TARGET_DEVICE_NAME` = 420，`DISPLAYCONFIG_SOURCE_DEVICE_NAME` = 84。
+
+### 交叉验证（仅诊断用途）
+
+`HKCU\Control Panel\Desktop\PerMonitorSettings\<key>\DpiValue` 的值与 `curScaleRel` 完全一致（本机为 0 与 4）。**不作为写入路径。**
+
+## 2. 系统文本大小
+
+| 项 | 结论 |
+|---|---|
+| 位置 | `HKEY_CURRENT_USER\SOFTWARE\Microsoft\Accessibility` → 值 `TextScaleFactor`，`REG_DWORD` |
+| 本机当前值 | **113**（2026-12-08 只读读取） |
+| 粒度与范围 | 1% 粒度，100–225；不能按 5% 取整 |
+| 键或值缺失 | 视为 100；撤销时若原本无此值应删除该值，而不是写 100 |
+| `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Accessibility` | 本机**不存在**（曾被误认为正确路径） |
+| 同键其他值 | `CursorColor`、`CursorType`、`CursorSize`，与本项目无关，不读写 |
+| 写入后运行中的程序是否即时变化 | **待核实**，见 [RISKS.md](RISKS.md) 与 [RUNBOOK.md](RUNBOOK.md) 的探针实验 |
+
+## 3. 编译与运行环境约束
+
+| 项 | 结论 |
+|---|---|
+| 编译器 | `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`，版本 4.8.9221.0 |
+| 语言版本 | **仅 C# 5**：不可用字符串插值、`?.`、`nameof`、自动属性初始化器、表达式体成员、`out var`、异常过滤器 |
+| XAML | `csc.exe` 不能编译 XAML，targeting pack 未安装 → **界面全部用 C# 代码构建** |
+| 源码编码 | 所有 `.cs` 存 **UTF-8 with BOM**，编译加 `/codepage:65001`；否则中文字符静默变乱码 |
+| 引用程序集 | `WPF\PresentationFramework.dll`、`WPF\PresentationCore.dll`、`WPF\WindowsBase.dll`（均在 `v4.0.30319\` 下）；`System.Xaml.dll` 在 `v4.0.30319\` **根目录**，不在 `WPF\` 子目录 |
+| JSON | 无 NuGet，使用 `JavaScriptSerializer`（`System.Web.Extensions.dll`） |
+
+## 4. 本机基线观测（机器相关，换机需重新核验）
+
+| | 路径 0（内置屏） | 路径 1（外接屏） |
+|---|---|---|
+| `viewGdiDeviceName` | `\\.\DISPLAY1` | `\\.\DISPLAY6` |
+| adapter LUID | `0x000000000001287A` | `0x0000000000013372` |
+| sourceId / targetId | 0 / 512 | 0 / 4352 |
+| `outputTechnology` | `0x80000000`（INTERNAL） | `0xA`（DISPLAYPORT_EXTERNAL） |
+| `monitorDevicePath` | `\\?\DISPLAY#<EDID 厂商>#<实例>#<GUID>`（已泛化） | `\\?\DISPLAY#<EDID 厂商>#<实例>#<GUID>`（已泛化） |
+| EDID 厂商 / 产品 / connectorInstance | `<已泛化>` / `<已泛化>` / 0 | `<已泛化>` / `<已泛化>` / 0 |
+| min / cur / max ScaleRel | -2 / 0 / 4 | 0 / 4 / 6 |
+| 当前 / 推荐 / 可选范围 | **150%** / 150% / 100–250% | **200%** / 100% / 100–250% |
+
+## 5. 外部参考项目
+
+2026-12-08 查阅其 README 与源码得出，状态可能已变化。
+
+| 项目 | 结论 |
+|---|---|
+| `zac15987/DisplayProfileManager` | MIT；覆盖缩放、分辨率、排列、HDR、音频；README 标注已停止维护 |
+| `exytral/DisplayProfileManager` | 上述项目的 fork；README 标注需要 .NET 10，许可含 Commons Clause |
+| `infinition/ScaleSwitch` | 仅逐屏缩放，**没有配置档案** |
+| `imniko/SetDPI` | `DpiHelper.h` 是 -3 / -4 与 `DpiVals` 的形状来源 |
+
+结论：没有项目覆盖「系统文本大小」，且都以托盘为主，因此走自研精简版（见 [DECISIONS.md](DECISIONS.md) 决策 8）。
