@@ -16,7 +16,7 @@ DisplaySwitch：记录并切换 Windows「每屏缩放比例 + 系统文本大�
 | 查已确认决策及理由、范围、来源 | [docs/context/DECISIONS.md](docs/context/DECISIONS.md) |
 | 查设计方案（文件布局、构建、匹配、应用、撤销、界面） | [docs/context/DESIGN.md](docs/context/DESIGN.md) |
 | 查已核实的技术事实（缩放接口、文本大小注册表、编译器约束、本机基线） | [docs/context/DISPLAY-API-NOTES.md](docs/context/DISPLAY-API-NOTES.md) |
-| 查构建步骤、待执行实验、验证清单 | [docs/context/RUNBOOK.md](docs/context/RUNBOOK.md) |
+| 查构建步骤、验证清单与已执行结果 | [docs/context/RUNBOOK.md](docs/context/RUNBOOK.md) |
 | 查风险、验证缺口、保护措施 | [docs/context/RISKS.md](docs/context/RISKS.md) |
 | 查目录、版本、配置、部署位置 | [docs/context/MAP.md](docs/context/MAP.md) |
 | 追溯历史记录 | [docs/context/history/README.md](docs/context/history/README.md) |
