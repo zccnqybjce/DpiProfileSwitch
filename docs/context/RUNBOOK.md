@@ -62,4 +62,4 @@
 
 ## Git
 
-本地仓库，分支 `main`，无 remote，未 push。首个提交内容为本文档体系。
+本地仓库，分支 `main`，remote 指向 GitHub 私有仓库 `zccnqybjce/DpiProfileSwitch`；`main` 与标签 `v0.1.0` 已推送，release 在网页发布。首个提交内容为本文档体系。

@@ -6,13 +6,13 @@
 
 | 项 | 现状 |
 |---|---|
-| 项目根 | 仓库根目录，本地 git 仓库，分支 `main`，无 remote |
+| 项目根 | 仓库根目录，本地 git 仓库，分支 `main`，remote 指向 GitHub 私有仓库 `zccnqybjce/DpiProfileSwitch` |
 | 目录内容 | 文档 + 已开始落地的构建与源码文件（见下表） |
 | 源码 | `src\*.cs` 共 9 个文件，全部已创建 |
 | 依赖 | 无（无 NuGet、无包管理） |
 | 配置文件 | 无（用户配置在 `%LOCALAPPDATA%\DpiProfileSwitch\profiles.json`，当前尚未生成） |
 | 产物 | `dist\DpiProfileSwitch.exe`（2026-12-09 构建成功，未纳入版本库） |
-| 部署 | 未部署，无发布授权 |
+| 部署 | 已发布 `v0.1.0`（GitHub Releases，附带未签名 exe；由用户于 2026-12-09 确认，仓库私有、外部无法核实） |
 
 ## 计划中的位置
 
@@ -32,8 +32,8 @@
 
 - 目标框架：.NET Framework 4.8
 - 编译器：系统自带 `csc.exe`，版本见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 3 节
-- 项目版本号：`v0.1.0`（本地标签，尚未推送）
+- 项目版本号：`v0.1.0`（标签已推送，release 已发布）
 
 ## 部署
 
-未部署，未获发布授权。分发方式待核实。
+已发布 `v0.1.0`：GitHub 私有仓库 `zccnqybjce/DpiProfileSwitch` 的 Releases，附带未签名的 `DpiProfileSwitch.exe`。发布在网页完成，由用户于 2026-12-09 确认；本机无 `gh`、仓库私有，外部无法核实发布状态。未做安装分发。
