@@ -16,7 +16,7 @@ src\Models.cs                MonitorInfo / Profile / Snapshot / ApplyItem
 src\ProfileStore.cs          配置持久化
 src\SwitchEngine.cs          录制、应用、撤销、匹配、结果
 src\MainWindow.cs            代码构建的 WPF 主窗口
-dist\DisplaySwitch.exe       构建产物
+dist\DpiProfileSwitch.exe       构建产物
 ```
 
 ## 构建（计划）
@@ -39,7 +39,7 @@ dist\DisplaySwitch.exe       构建产物
 
 ## 配置档案
 
-- 位置：`%LOCALAPPDATA%\DisplaySwitch\profiles.json`。先写临时文件再替换，并保留 `.bak`。
+- 位置：`%LOCALAPPDATA%\DpiProfileSwitch\profiles.json`。先写临时文件再替换，并保留 `.bak`。
 - 解析失败时把坏文件改名为 `profiles.json.corrupt-<时间戳>` 并告警，不静默丢弃。
 - 序列化用 `JavaScriptSerializer`；`createdAt` 存 ISO-8601 字符串。
 - 字段：

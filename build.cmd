@@ -9,7 +9,7 @@ if not exist "%FX%\csc.exe" (
 if not exist dist mkdir dist
 
 "%FX%\csc.exe" -nologo -optimize+ -warn:4 -codepage:65001 -target:winexe -platform:x64 ^
-  -out:"dist\DisplaySwitch.exe" -win32manifest:"app.manifest" ^
+  -out:"dist\DpiProfileSwitch.exe" -win32manifest:"app.manifest" ^
   -r:"%FX%\WPF\PresentationFramework.dll" ^
   -r:"%FX%\WPF\PresentationCore.dll" ^
   -r:"%FX%\WPF\WindowsBase.dll" ^
@@ -25,5 +25,5 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [build] ok: dist\DisplaySwitch.exe
+echo [build] ok: dist\DpiProfileSwitch.exe
 endlocal

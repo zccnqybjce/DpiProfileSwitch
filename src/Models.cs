@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace DisplaySwitch
+namespace DpiProfileSwitch
 {
     internal sealed class MonitorInfo
     {

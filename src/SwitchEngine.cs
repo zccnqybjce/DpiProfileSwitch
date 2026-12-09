@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace DisplaySwitch
+namespace DpiProfileSwitch
 {
     internal sealed class SwitchEngine
     {

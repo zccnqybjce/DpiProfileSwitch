@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows;
 
-namespace DisplaySwitch
+namespace DpiProfileSwitch
 {
     internal static class Program
     {

@@ -2,9 +2,9 @@
 
 ## 项目定位
 
-DisplaySwitch：记录并切换 Windows「每屏缩放比例 + 系统文本大小」的小工具，服务笔记本「带走用」与「架高 + 接外接显示器」两种形态。
+DpiProfileSwitch：记录并切换 Windows「每屏缩放比例 + 系统文本大小」的小工具，服务笔记本「带走用」与「架高 + 接外接显示器」两种形态。
 
-状态：**首版已实现并构建** —— 源码在 `src\`，产物为 `dist\DisplaySwitch.exe`（不入库）。详见 [docs/context/NOW.md](docs/context/NOW.md)。
+状态：**首版已实现并构建** —— 源码在 `src\`，产物为 `dist\DpiProfileSwitch.exe`（不入库）。详见 [docs/context/NOW.md](docs/context/NOW.md)。
 
 ## 任务 → 文件
 

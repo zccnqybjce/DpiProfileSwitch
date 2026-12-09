@@ -10,8 +10,8 @@
 | 目录内容 | 文档 + 已开始落地的构建与源码文件（见下表） |
 | 源码 | `src\*.cs` 共 9 个文件，全部已创建 |
 | 依赖 | 无（无 NuGet、无包管理） |
-| 配置文件 | 无（用户配置在 `%LOCALAPPDATA%\DisplaySwitch\profiles.json`，当前尚未生成） |
-| 产物 | `dist\DisplaySwitch.exe`（2026-12-09 构建成功，未纳入版本库） |
+| 配置文件 | 无（用户配置在 `%LOCALAPPDATA%\DpiProfileSwitch\profiles.json`，当前尚未生成） |
+| 产物 | `dist\DpiProfileSwitch.exe`（2026-12-09 构建成功，未纳入版本库） |
 | 部署 | 未部署，无发布授权 |
 
 ## 计划中的位置
@@ -22,9 +22,9 @@
 | 构建脚本 | `build.cmd` | 已创建，已执行成功 |
 | 应用清单 | `app.manifest`（asInvoker + PerMonitorV2） | 已创建 |
 | 外部代码署名 | `NOTICE.txt` | 已创建 |
-| 构建产物 | `dist\DisplaySwitch.exe` | 已构建（不入库） |
-| 用户配置 | `%LOCALAPPDATA%\DisplaySwitch\profiles.json`，同目录保留 `.bak` | 运行时生成 |
-| 损坏配置备份 | `%LOCALAPPDATA%\DisplaySwitch\profiles.json.corrupt-<时间戳>` | 运行时生成 |
+| 构建产物 | `dist\DpiProfileSwitch.exe` | 已构建（不入库） |
+| 用户配置 | `%LOCALAPPDATA%\DpiProfileSwitch\profiles.json`，同目录保留 `.bak` | 运行时生成 |
+| 损坏配置备份 | `%LOCALAPPDATA%\DpiProfileSwitch\profiles.json.corrupt-<时间戳>` | 运行时生成 |
 | `.gitignore` | 仓库根 | 已创建（忽略 `dist/`） |
 
 ## 版本

@@ -17,7 +17,7 @@
 
 ```
 "%FX%\csc.exe" -nologo -optimize+ -warn:4 -codepage:65001 -target:winexe -platform:x64 ^
-  -out:"dist\DisplaySwitch.exe" -win32manifest:"app.manifest" ^
+  -out:"dist\DpiProfileSwitch.exe" -win32manifest:"app.manifest" ^
   -r:"%FX%\WPF\PresentationFramework.dll" /r:"%FX%\WPF\PresentationCore.dll" ^
   -r:"%FX%\WPF\WindowsBase.dll" -r:"%FX%\System.Xaml.dll" ^
   -r:"%FX%\System.Windows.Forms.dll" -r:"%FX%\System.Drawing.dll" ^
@@ -25,7 +25,7 @@
   src\*.cs
 ```
 
-产物：`dist\DisplaySwitch.exe`（2026-12-09 构建成功，`-warn:4` 下无警告）。源码须为 UTF-8 with BOM 且只用 C# 5 语法（见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 3 节）。
+产物：`dist\DpiProfileSwitch.exe`（2026-12-09 构建成功，`-warn:4` 下无警告）。源码须为 UTF-8 with BOM 且只用 C# 5 语法（见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 3 节）。
 
 ## 文本大小的即时生效机制（2026-12-09 已执行，结论已定）
 
@@ -39,7 +39,7 @@
 
 基线数值见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 4 节。
 
-验证方式：成品 `dist\DisplaySwitch.exe` 由仓库外的临时 UIA 驱动操作界面（点按钮、选配置、读界面文本）；缩放与文本大小另用独立的临时程序直接读 CCD 接口与注册表做对照。清单里「手动改缩放」都由该独立程序用同一 CCD 接口完成，不是通过系统设置界面。临时程序验证后已删除，未保留。
+验证方式：成品 `dist\DpiProfileSwitch.exe` 由仓库外的临时 UIA 驱动操作界面（点按钮、选配置、读界面文本）；缩放与文本大小另用独立的临时程序直接读 CCD 接口与注册表做对照。清单里「手动改缩放」都由该独立程序用同一 CCD 接口完成，不是通过系统设置界面。临时程序验证后已删除，未保留。
 
 已验证通过（2026-12-09）：
 

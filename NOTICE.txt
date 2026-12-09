@@ -1,4 +1,4 @@
-DisplaySwitch
+DpiProfileSwitch
 =============
 
 本项目包含参考第三方开源项目得出的互操作定义，特此署名。

@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
 
-namespace DisplaySwitch
+namespace DpiProfileSwitch
 {
     internal sealed class ProfileStore
     {
@@ -18,7 +18,7 @@ namespace DisplaySwitch
         internal ProfileStore()
         {
             directory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DisplaySwitch");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DpiProfileSwitch");
             path = Path.Combine(directory, "profiles.json");
             backupPath = Path.Combine(directory, "profiles.json.bak");
         }
