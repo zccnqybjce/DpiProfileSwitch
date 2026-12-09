@@ -13,7 +13,7 @@
 - **第二轮验证已完成（2026-12-09）**：录制往返 3 轮无漂移、撤销（含按钮置灰）、文本大小往返（150% → 113%）、自身窗口在两块屏上缩放来回、损坏 `profiles.json` 的启动恢复均通过，逐条结果见 [RUNBOOK.md](RUNBOOK.md) 验证清单。验证用的临时程序与测试配置已删除，系统状态回到基线（内置 150%、外接 200%、文本大小 113）。
 - **项目已改名（2026-12-09）**：原名 `DisplaySwitch` 与 Windows 自带的 `System32\DisplaySwitch.exe` 撞名，改为 `DpiProfileSwitch`。命名空间、产物名、配置目录、文档随之更新并重新构建；改名后只做了启动冒烟，上述验证结论针对的是改名前的构建产物。
 - **已发布 v0.1.0（2026-12-09）**：加 MIT 许可证后推送私有仓库，并在 Releases 发布附带未签名 exe 的 `v0.1.0`。发布在网页完成、由用户确认；本机无 `gh` 且仓库私有，外部无法核实发布状态。
-- **本地历史已重写（2026-12-09）**：为公开做准备，8 个提交的作者、提交者与 `v0.1.0` 标签的 tagger 邮箱改为 GitHub noreply 地址 `91401820+zccnqybjce@users.noreply.github.com`，历史提交里的显示器标识（完整 `monitorDevicePath`、EDID 厂商/产品码）已清除；当前 HEAD 的文件内容与重写前一致。本仓库的 git 身份已改为该 noreply 地址（全局身份未改）。**远端仍是重写前的历史**，需 force push 并重打标签后才会同步；重写前的历史保留在本地分支 `backup/pre-rewrite`。
+- **本地历史已重写（2026-12-09）**：为公开做准备，8 个提交的作者、提交者与 `v0.1.0` 标签的 tagger 邮箱改为 GitHub noreply 地址 `91401820+zccnqybjce@users.noreply.github.com`，历史提交里的显示器标识（完整 `monitorDevicePath`、EDID 厂商/产品码）已清除；当前 HEAD 的文件内容与重写前一致。本仓库的 git 身份已改为该 noreply 地址（全局身份未改）。**远端已同步**（2026-12-09 force push 覆盖 `main`，并删除远端旧标签后重推 `v0.1.0`）；重写前的历史保留在本地分支 `backup/pre-rewrite`，该分支不推送。
 
 ## 阻塞
 
