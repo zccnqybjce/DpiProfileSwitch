@@ -28,4 +28,4 @@
 
 ## 许可与署名
 
-互操作结构体形状参考 `zac15987/DisplayProfileManager`（MIT），署名见 [NOTICE.txt](NOTICE.txt)。本项目自身的许可尚未定义。
+本项目采用 [MIT 许可证](LICENSE)。互操作结构体形状参考 `zac15987/DisplayProfileManager`（MIT），署名见 [NOTICE.txt](NOTICE.txt)。

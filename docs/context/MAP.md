@@ -22,6 +22,7 @@
 | 构建脚本 | `build.cmd` | 已创建，已执行成功 |
 | 应用清单 | `app.manifest`（asInvoker + PerMonitorV2） | 已创建 |
 | 外部代码署名 | `NOTICE.txt` | 已创建 |
+| 许可证 | `LICENSE`（MIT） | 已创建 |
 | 构建产物 | `dist\DpiProfileSwitch.exe` | 已构建（不入库） |
 | 用户配置 | `%LOCALAPPDATA%\DpiProfileSwitch\profiles.json`，同目录保留 `.bak` | 运行时生成 |
 | 损坏配置备份 | `%LOCALAPPDATA%\DpiProfileSwitch\profiles.json.corrupt-<时间戳>` | 运行时生成 |
