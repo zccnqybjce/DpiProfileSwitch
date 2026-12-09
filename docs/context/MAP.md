@@ -32,7 +32,7 @@
 
 - 目标框架：.NET Framework 4.8
 - 编译器：系统自带 `csc.exe`，版本见 [DISPLAY-API-NOTES.md](DISPLAY-API-NOTES.md) 第 3 节
-- 项目版本号：未定义
+- 项目版本号：`v0.1.0`（本地标签，尚未推送）
 
 ## 部署
 
